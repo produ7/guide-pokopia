@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pokopia — Guide total</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- ============ GUIDE POKÉMON POKOPIA — panneau HTML de CodePen ============ -->
+<header class="top">
+  <div class="brand">
+    <span class="logo">🌱</span>
+    <div>
+      <h1>Pokopia <span>Guide total</span></h1>
+      <p>Habitats, zones, Pokédex et mes habitats par zone</p>
+    </div>
+  </div>
+  <div class="stats" id="stats"></div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="accueil" class="active">🏡 Bases</button>
+  <button data-tab="zones">🗺️ Zones</button>
+  <button data-tab="habitats">🌿 Habitadex</button>
+  <button data-tab="pokedex">📖 Pokédex</button>
+  <button data-tab="carte">📋 Mes zones</button>
+</nav>
+
+<main>
+  <!-- ===== BASES ===== -->
+  <section id="tab-accueil" class="tab active">
+    <div class="hero">
+      <h2>Bienvenue sur Pokopia !</h2>
+      <p>Tu incarnes un <b>Métamorph</b> qui reconstruit un Kanto en ruines. Ici, pas de Poké Balls :
+        pour rencontrer des Pokémon, tu <b>crées des habitats</b> qui leur plaisent.</p>
+    </div>
+    <div class="cards" id="basics"></div>
+  </section>
+
+  <!-- ===== ZONES ===== -->
+  <section id="tab-zones" class="tab">
+    <h2 class="title">Les zones de Pokopia</h2>
+    <div class="cards zones" id="zonesList"></div>
+  </section>
+
+  <!-- ===== HABITADEX ===== -->
+  <section id="tab-habitats" class="tab">
+    <h2 class="title">Habitadex <small id="habCount"></small></h2>
+    <div class="filters">
+      <input id="habSearch" type="search" placeholder="🔎 Habitat, objet ou Pokémon (ex : Herbe rouge, Pikachu, Lit…)">
+      <select id="habCat">
+        <option value="">Toutes les catégories</option>
+      </select>
+      <label class="check"><input type="checkbox" id="habMine"> Seulement ceux que j'ai placés</label>
+    </div>
+    <div class="grid" id="habList"></div>
+  </section>
+
+  <!-- ===== POKÉDEX ===== -->
+  <section id="tab-pokedex" class="tab">
+    <h2 class="title">Pokédex des habitats <small id="dexCount"></small></h2>
+    <div class="filters">
+      <input id="dexSearch" type="search" placeholder="🔎 Nom du Pokémon">
+      <select id="dexFilter">
+        <option value="all">Tous</option>
+        <option value="found">✅ Dans mes habitats</option>
+        <option value="missing">❌ Pas encore chez moi</option>
+      </select>
+    </div>
+    <p class="hint">Un Pokémon est marqué ✅ dès que tu l'as ajouté dans un habitat de ta carte. Clique sur une fiche pour voir où le faire venir.</p>
+    <div class="grid dex" id="dexList"></div>
+  </section>
+
+  <!-- ===== MES ZONES ===== -->
+  <section id="tab-carte" class="tab">
+    <h2 class="title">Mes habitats par zone</h2>
+    <div class="zone-tabs" id="zoneTabs"></div>
+    <div class="filters">
+      <button id="addBtn" class="btn primary">➕ Ajouter un habitat dans <span id="addZoneName"></span></button>
+      <input id="sideSearch" type="search" placeholder="🔎 Filtrer (habitat ou Pokémon)">
+      <button id="exportBtn" class="btn">💾 Exporter</button>
+      <label class="btn">📂 Importer<input type="file" id="importInput" accept=".json,application/json" hidden></label>
+    </div>
+    <p id="zoneSummary" class="hint"></p>
+    <div class="grid" id="mineList"></div>
+    <p class="hint">Tout est enregistré dans ton navigateur. Utilise 💾 Exporter pour garder une sauvegarde.</p>
+  </section>
+</main>
+
+<!-- ===== FENÊTRE HABITAT ===== -->
+<dialog id="markerDlg">
+  <form method="dialog" id="markerForm">
+    <h3 id="dlgTitle">Nouvel habitat</h3>
+
+    <label>Zone
+      <select id="fZone"></select>
+    </label>
+
+    <label>Type d'habitat (Habitadex)
+      <input id="fHab" list="habDatalist" placeholder="Ex : 001 Hautes herbes vertes" autocomplete="off">
+    </label>
+    <datalist id="habDatalist"></datalist>
+    <div id="fHabInfo" class="hab-info"></div>
+
+    <label>Nom perso (facultatif)
+      <input id="fName" placeholder="Ex : Le jardin près de la maison">
+    </label>
+
+    <label>Pokémon qui y vivent
+      <div class="poke-input">
+        <input id="fPoke" list="pokeDatalist" placeholder="Tape un nom puis Entrée" autocomplete="off">
+        <button type="button" id="fPokeAdd" class="btn small">Ajouter</button>
+      </div>
+    </label>
+    <datalist id="pokeDatalist"></datalist>
+    <div id="fSuggest" class="suggest"></div>
+    <div id="fPokes" class="chips"></div>
+
+    <label>Notes
+      <textarea id="fNote" rows="2" placeholder="Heure, météo, objets à ajouter…"></textarea>
+    </label>
+
+    <div class="dlg-actions">
+      <button type="button" id="dlgDelete" class="btn danger">🗑️ Supprimer</button>
+      <span class="spacer"></span>
+      <button type="button" id="dlgCancel" class="btn">Annuler</button>
+      <button type="submit" id="dlgSave" class="btn primary">Enregistrer</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ===== FENÊTRE INFO (Pokémon / zone) ===== -->
+<dialog id="infoDlg">
+  <div id="infoBody"></div>
+  <div class="dlg-actions"><span class="spacer"></span><button class="btn" onclick="this.closest('dialog').close()">Fermer</button></div>
+</dialog>
+
+<div id="toast" class="toast"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
